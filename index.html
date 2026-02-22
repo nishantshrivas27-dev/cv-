@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Generator — Professional Resume Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root { --gold:#C9A84C; --dark:#0f0f0f; --card:#222; --border:#333; --text:#e8e8e8; --muted:#888; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--dark);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+
+  header{background:linear-gradient(135deg,#0f0f0f,#1a1a1a);border-bottom:1px solid var(--border);padding:20px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);letter-spacing:1px;}
+  .logo span{color:var(--text);}
+  .header-btns{display:flex;gap:10px;}
+  .btn{padding:9px 20px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;border:none;letter-spacing:.4px;}
+  .btn-outline{background:transparent;border:1px solid var(--gold);color:var(--gold);}
+  .btn-outline:hover{background:var(--gold);color:#000;}
+  .btn-gold{background:var(--gold);color:#000;}
+  .btn-gold:hover{background:#e0b84e;transform:translateY(-1px);}
+
+  .container{max-width:960px;margin:0 auto;padding:40px 20px 80px;}
+  .page-title{text-align:center;margin-bottom:40px;}
+  .page-title h1{font-family:'Playfair Display',serif;font-size:2.3rem;color:var(--gold);margin-bottom:6px;}
+  .page-title p{color:var(--muted);font-size:.9rem;}
+
+  .section-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px;}
+  .section-card:hover{border-color:#444;}
+  .section-header{display:flex;align-items:center;margin-bottom:18px;}
+  .section-title{display:flex;align-items:center;gap:9px;font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold);}
+
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .form-row.single{grid-template-columns:1fr;}
+  .form-row.triple{grid-template-columns:1fr 1fr 1fr;}
+  .form-group{display:flex;flex-direction:column;gap:5px;}
+  label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;}
+  input,textarea,select{background:#2a2a2a;border:1px solid #3a3a3a;border-radius:6px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;transition:border-color .2s,box-shadow .2s;outline:none;width:100%;}
+  input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.1);}
+  input::placeholder,textarea::placeholder{color:#555;}
+  textarea{resize:vertical;min-height:80px;}
+  .input-icon{position:relative;}
+  .input-icon i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:.8rem;pointer-events:none;}
+  .input-icon input{padding-left:32px;}
+
+  .entry-block{background:#2a2a2a;border:1px solid #363636;border-radius:8px;padding:14px 14px 8px;margin-bottom:12px;position:relative;padding-top:36px;}
+  .entry-block .remove-btn{position:absolute;top:10px;right:10px;background:transparent;border:1px solid #555;color:#888;border-radius:4px;padding:3px 9px;font-size:.7rem;cursor:pointer;transition:all .2s;}
+  .entry-block .remove-btn:hover{border-color:#e55;color:#e55;}
+
+  .add-btn{display:flex;align-items:center;gap:6px;background:transparent;border:1px dashed #444;color:var(--gold);border-radius:6px;padding:9px 16px;font-size:.82rem;font-family:'DM Sans',sans-serif;cursor:pointer;width:100%;transition:all .2s;margin-top:4px;justify-content:center;}
+  .add-btn:hover{border-color:var(--gold);background:rgba(201,168,76,.06);}
+
+  .skill-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px;}
+  .skill-tag{background:#2d2d2d;border:1px solid #3d3d3d;border-radius:20px;padding:4px 12px;font-size:.8rem;display:flex;align-items:center;gap:5px;color:var(--text);}
+  .skill-tag .del{cursor:pointer;color:#888;font-size:.72rem;}
+  .skill-tag .del:hover{color:#e55;}
+  .skill-input-row{display:flex;gap:9px;}
+  .skill-input-row input{flex:1;}
+  .skill-input-row button{background:var(--gold);border:none;color:#000;border-radius:6px;padding:0 16px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .skill-input-row button:hover{background:#e0b84e;}
+
+  .photo-upload{width:90px;height:90px;border-radius:50%;border:2px dashed var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;overflow:hidden;position:relative;}
+  .photo-upload img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;}
+  .photo-upload i{color:var(--gold);font-size:1.3rem;}
+  .photo-upload span{font-size:.6rem;color:var(--muted);margin-top:3px;}
+  .photo-upload input{display:none;}
+  .basic-info-row{display:flex;gap:18px;align-items:flex-start;}
+  .basic-info-fields{flex:1;}
+
+  .generate-section{text-align:center;padding:24px 0;}
+  .btn-generate{background:linear-gradient(135deg,#C9A84C,#e0c05a);border:none;color:#000;padding:14px 46px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;letter-spacing:.4px;transition:all .3s;box-shadow:0 4px 22px rgba(201,168,76,.25);}
+  .btn-generate:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(201,168,76,.4);}
+
+  /* Loading overlay */
+  #loading{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+  #loading.show{display:flex;}
+  .spinner{width:44px;height:44px;border:4px solid #333;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loading p{color:#ccc;font-size:.9rem;}
+
+  @media(max-width:680px){
+    .form-row,.form-row.triple{grid-template-columns:1fr;}
+    .basic-info-row{flex-direction:column;}
+    header{padding:14px 16px;}
+    .container{padding:24px 14px 60px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div><p>Generating your PDF…</p></div>
+
+<header>
+  <div class="logo">CV<span>Craft</span></div>
+  <div class="header-btns">
+    <button class="btn btn-outline" onclick="clearForm()"><i class="fas fa-redo"></i> Reset</button>
+    <button class="btn btn-gold" onclick="generatePDF()"><i class="fas fa-file-pdf"></i> Generate PDF</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="page-title">
+    <h1>Build Your Resume</h1>
+    <p>Fill in the sections. Empty sections are automatically skipped in the PDF.</p>
+  </div>
+
+  <!-- BASIC INFO -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-user"></i> Basic Information</div></div>
+    <div class="basic-info-row">
+      <div class="photo-upload" id="photoBox" onclick="document.getElementById('photoInput').click()">
+        <i class="fas fa-camera"></i><span>Photo</span>
+        <input type="file" id="photoInput" accept="image/*" onchange="loadPhoto(event)">
+      </div>
+      <div class="basic-info-fields">
+        <div class="form-row">
+          <div class="form-group"><label>Full Name</label><div class="input-icon"><i class="fas fa-user"></i><input type="text" id="name" placeholder="John Anderson"></div></div>
+          <div class="form-group"><label>Job Title / Designation</label><div class="input-icon"><i class="fas fa-briefcase"></i><input type="text" id="designation" placeholder="Senior Software Engineer"></div></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Email</label><div class="input-icon"><i class="fas fa-envelope"></i><input type="email" id="email" placeholder="john@example.com"></div></div>
+          <div class="form-group"><label>Phone</label><div class="input-icon"><i class="fas fa-phone"></i><input type="text" id="phone" placeholder="+1 555 000 0000"></div></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Address</label><div class="input-icon"><i class="fas fa-map-marker-alt"></i><input type="text" id="address" placeholder="123 Main St, New York, NY"></div></div>
+          <div class="form-group"><label>City / Country</label><div class="input-icon"><i class="fas fa-globe"></i><input type="text" id="city" placeholder="New York, USA"></div></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>LinkedIn</label><div class="input-icon"><i class="fab fa-linkedin"></i><input type="text" id="linkedin" placeholder="linkedin.com/in/yourname"></div></div>
+          <div class="form-group"><label>Website / Portfolio</label><div class="input-icon"><i class="fas fa-link"></i><input type="text" id="website" placeholder="yourwebsite.com"></div></div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group"><label>GitHub</label><div class="input-icon"><i class="fab fa-github"></i><input type="text" id="github" placeholder="github.com/yourname"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAREER OBJECTIVE -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-bullseye"></i> Career Objective</div></div>
+    <div class="form-group">
+      <label>Summary / Objective</label>
+      <textarea id="objective" rows="3" placeholder="Write a compelling 2–3 sentence summary highlighting your professional goals, key skills, and the value you bring to employers..."></textarea>
+    </div>
+  </div>
+
+  <!-- EDUCATION -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-graduation-cap"></i> Education</div></div>
+    <div id="education-list"></div>
+    <button class="add-btn" onclick="addEntry('education')"><i class="fas fa-plus"></i> Add Education</button>
+  </div>
+
+  <!-- WORK EXPERIENCE -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-building"></i> Work Experience</div></div>
+    <div id="experience-list"></div>
+    <button class="add-btn" onclick="addEntry('experience')"><i class="fas fa-plus"></i> Add Work Experience</button>
+  </div>
+
+  <!-- TRAINING -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-chalkboard-teacher"></i> Professional Training &amp; Certifications</div></div>
+    <div id="training-list"></div>
+    <button class="add-btn" onclick="addEntry('training')"><i class="fas fa-plus"></i> Add Training / Certification</button>
+  </div>
+
+  <!-- CORE SKILLS -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-star"></i> Core Skills</div></div>
+    <div class="skill-tags" id="core-skill-tags"></div>
+    <div class="skill-input-row">
+      <input type="text" id="core-skill-input" placeholder="e.g. Project Management, Leadership..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill('core')}">
+      <button onclick="addSkill('core')">+ Add</button>
+    </div>
+  </div>
+
+  <!-- SOFTWARE SKILLS -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-laptop-code"></i> Software Skills</div></div>
+    <div class="skill-tags" id="software-skill-tags"></div>
+    <div class="skill-input-row">
+      <input type="text" id="software-skill-input" placeholder="e.g. MS Excel, AutoCAD, Photoshop..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill('software')}">
+      <button onclick="addSkill('software')">+ Add</button>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-project-diagram"></i> Projects</div></div>
+    <div id="project-list"></div>
+    <button class="add-btn" onclick="addEntry('project')"><i class="fas fa-plus"></i> Add Project</button>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-trophy"></i> Achievements &amp; Awards</div></div>
+    <div id="achievement-list"></div>
+    <button class="add-btn" onclick="addEntry('achievement')"><i class="fas fa-plus"></i> Add Achievement</button>
+  </div>
+
+  <!-- PERSONAL DETAILS -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-id-card"></i> Personal Details</div></div>
+    <div class="form-row triple">
+      <div class="form-group"><label>Date of Birth</label><input type="text" id="dob" placeholder="15 Jan 1995"></div>
+      <div class="form-group"><label>Gender</label><select id="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Non-Binary</option><option>Prefer not to say</option></select></div>
+      <div class="form-group"><label>Marital Status</label><select id="marital"><option value="">Select</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option></select></div>
+    </div>
+    <div class="form-row triple">
+      <div class="form-group"><label>Nationality</label><input type="text" id="nationality" placeholder="American"></div>
+      <div class="form-group"><label>Religion</label><input type="text" id="religion" placeholder="(optional)"></div>
+      <div class="form-group"><label>Driving License</label><select id="driving"><option value="">Select</option><option>Yes</option><option>No</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Father's Name</label><input type="text" id="fathername" placeholder="Robert Anderson"></div>
+      <div class="form-group"><label>Hobbies / Interests</label><input type="text" id="hobbies" placeholder="Reading, Photography, Hiking..."></div>
+    </div>
+  </div>
+
+  <!-- LANGUAGES -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-language"></i> Languages</div></div>
+    <div id="language-list"></div>
+    <button class="add-btn" onclick="addEntry('language')"><i class="fas fa-plus"></i> Add Language</button>
+  </div>
+
+  <!-- REFERENCES -->
+  <div class="section-card">
+    <div class="section-header"><div class="section-title"><i class="fas fa-user-check"></i> References</div></div>
+    <div id="reference-list"></div>
+    <button class="add-btn" onclick="addEntry('reference')"><i class="fas fa-plus"></i> Add Reference</button>
+  </div>
+
+  <div class="generate-section">
+    <button class="btn-generate" onclick="generatePDF()">
+      <i class="fas fa-file-download"></i> &nbsp; Generate &amp; Download PDF
+    </button>
+  </div>
+</div>
+
+<script>
+// =============================================
+// PHOTO
+// =============================================
+var photoDataURL = null;
+function loadPhoto(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    photoDataURL = ev.target.result;
+    var box = document.getElementById('photoBox');
+    var img = box.querySelector('img');
+    if (!img) { img = document.createElement('img'); box.appendChild(img); }
+    img.src = photoDataURL;
+    box.querySelector('i').style.display = 'none';
+    box.querySelector('span').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// =============================================
+// ENTRY FIELDS DEFINITIONS
+// cols: 1=full-width, 2=half, 3=third
+// =============================================
+var FIELDS = {
+  education: [
+    {key:'degree',      label:'Degree / Certificate',              ph:'B.Sc. Computer Science',         cols:2},
+    {key:'institution', label:'Institution Name',                   ph:'MIT University',                  cols:2},
+    {key:'year',        label:'Year',                               ph:'2022',                            cols:3},
+    {key:'grade',       label:'Grade / GPA / %',                   ph:'3.8 GPA / 85%',                   cols:3},
+    {key:'eloc',        label:'Location',                           ph:'Cambridge, MA',                   cols:3}
+  ],
+  experience: [
+    {key:'jobtitle',    label:'Job Title',                          ph:'Senior Software Engineer',        cols:2},
+    {key:'company',     label:'Company Name',                       ph:'Google Inc.',                     cols:2},
+    {key:'estart',      label:'Start Date',                        ph:'Jan 2020',                        cols:3},
+    {key:'eend',        label:'End Date',                          ph:'Present',                         cols:3},
+    {key:'elocation',   label:'Location',                           ph:'Mountain View, CA',               cols:3},
+    {key:'edesc',       label:'Responsibilities & Achievements',    ph:'• Led a team of 5 developers...\n• Reduced load time by 40%...', type:'textarea', cols:1}
+  ],
+  training: [
+    {key:'certname',    label:'Certification Name',                 ph:'AWS Solutions Architect',         cols:2},
+    {key:'torg',        label:'Issuing Organization',               ph:'Amazon Web Services',             cols:2},
+    {key:'tdate',       label:'Date',                               ph:'March 2023',                      cols:3},
+    {key:'tvalidity',   label:'Valid Till',                         ph:'March 2026',                      cols:3},
+    {key:'tcertid',     label:'Certificate ID',                     ph:'AWS-12345',                       cols:3},
+    {key:'tdesc',       label:'Description',                        ph:'Brief description...',            type:'textarea', cols:1}
+  ],
+  project: [
+    {key:'ptitle',      label:'Project Title',                      ph:'E-Commerce Platform',             cols:2},
+    {key:'prole',       label:'Your Role',                          ph:'Lead Developer',                  cols:2},
+    {key:'ptech',       label:'Technologies Used',                  ph:'React, Node.js, MongoDB',         cols:2},
+    {key:'pduration',   label:'Duration / Year',                    ph:'Jan 2022 – Jun 2022',             cols:2},
+    {key:'plink',       label:'Project Link (optional)',            ph:'https://github.com/...',          cols:1},
+    {key:'pdesc',       label:'Description',                        ph:'Describe the project and outcomes...', type:'textarea', cols:1}
+  ],
+  achievement: [
+    {key:'atitle',      label:'Achievement / Award Title',          ph:'Employee of the Year',            cols:2},
+    {key:'aorg',        label:'Issued By / Organization',           ph:'TechCorp Inc.',                   cols:2},
+    {key:'ayear',       label:'Year',                               ph:'2023',                            cols:3},
+    {key:'adesc',       label:'Description',                        ph:'Brief description...',            cols:3}
+  ],
+  language: [
+    {key:'langname',    label:'Language',                           ph:'English',                         cols:3},
+    {key:'langlevel',   label:'Proficiency',                        ph:'Fluent / Native',                 cols:3},
+    {key:'langmode',    label:'Read / Write / Speak',               ph:'Read, Write, Speak',              cols:3}
+  ],
+  reference: [
+    {key:'refname',     label:'Reference Name',                     ph:'Dr. Sarah Johnson',               cols:2},
+    {key:'refdesig',    label:'Designation',                        ph:'Head of Department',              cols:2},
+    {key:'reforg',      label:'Organization',                       ph:'MIT University',                  cols:3},
+    {key:'refemail',    label:'Email',                              ph:'sarah@mit.edu',                   cols:3},
+    {key:'refphone',    label:'Phone',                              ph:'+1 555 000 0000',                 cols:3}
+  ]
+};
+
+var gid = 0;
+
+function addEntry(type) {
+  var uid = gid++;
+  var container = document.getElementById(type + '-list');
+  var block = document.createElement('div');
+  block.className = 'entry-block';
+  block.setAttribute('data-type', type);
+  block.setAttribute('data-uid', String(uid));
+
+  var html = '<button class="remove-btn" onclick="this.closest(\'.entry-block\').remove()"><i class="fas fa-times"></i> Remove</button>';
+  var fields = FIELDS[type];
+  var i = 0;
+  while (i < fields.length) {
+    var f = fields[i];
+    var cols = f.cols || 2;
+    if (cols === 1) {
+      html += '<div class="form-row single">' + makeField(f) + '</div>';
+      i++;
+    } else if (cols === 3) {
+      var group = [];
+      while (i < fields.length && (fields[i].cols||2) === 3 && group.length < 3) { group.push(fields[i]); i++; }
+      html += '<div class="form-row triple">';
+      for (var g = 0; g < group.length; g++) html += makeField(group[g]);
+      html += '</div>';
+    } else {
+      var pair = [f]; i++;
+      if (i < fields.length && (fields[i].cols||2) === 2) { pair.push(fields[i]); i++; }
+      html += '<div class="form-row">';
+      for (var p = 0; p < pair.length; p++) html += makeField(pair[p]);
+      html += '</div>';
+    }
+  }
+  block.innerHTML = html;
+  container.appendChild(block);
+}
+
+function makeField(f) {
+  var inp = (f.type === 'textarea')
+    ? '<textarea data-key="' + f.key + '" placeholder="' + f.ph + '"></textarea>'
+    : '<input type="text" data-key="' + f.key + '" placeholder="' + f.ph + '">';
+  return '<div class="form-group"><label>' + f.label + '</label>' + inp + '</div>';
+}
+
+function collectEntries(type) {
+  var results = [];
+  var blocks = document.querySelectorAll('#' + type + '-list .entry-block');
+  for (var b = 0; b < blocks.length; b++) {
+    var obj = {};
+    var hasData = false;
+    var flds = blocks[b].querySelectorAll('[data-key]');
+    for (var f = 0; f < flds.length; f++) {
+      var key = flds[f].getAttribute('data-key');
+      var val = flds[f].value.trim();
+      obj[key] = val;
+      if (val) hasData = true;
+    }
+    if (hasData) results.push(obj);
+  }
+  return results;
+}
+
+// =============================================
+// SKILLS
+// =============================================
+var skills = { core: [], software: [] };
+function addSkill(type) {
+  var input = document.getElementById(type + '-skill-input');
+  var val = input.value.trim();
+  if (!val) return;
+  skills[type].push(val);
+  renderSkills(type);
+  input.value = '';
+  input.focus();
+}
+function removeSkill(type, idx) { skills[type].splice(idx, 1); renderSkills(type); }
+function renderSkills(type) {
+  var h = '';
+  for (var i = 0; i < skills[type].length; i++) {
+    h += '<div class="skill-tag">' + esc(skills[type][i])
+       + '<span class="del" onclick="removeSkill(\'' + type + '\',' + i + ')">&#x2715;</span></div>';
+  }
+  document.getElementById(type + '-skill-tags').innerHTML = h;
+}
+
+// =============================================
+// CLEAR
+// =============================================
+function clearForm() {
+  if (!confirm('Reset all fields?')) return;
+  var inps = document.querySelectorAll('input:not([type=file]),textarea');
+  for (var i = 0; i < inps.length; i++) inps[i].value = '';
+  var sels = document.querySelectorAll('select');
+  for (var i = 0; i < sels.length; i++) sels[i].selectedIndex = 0;
+  var types = Object.keys(FIELDS);
+  for (var i = 0; i < types.length; i++) document.getElementById(types[i] + '-list').innerHTML = '';
+  skills.core = []; skills.software = [];
+  renderSkills('core'); renderSkills('software');
+  photoDataURL = null;
+  var box = document.getElementById('photoBox');
+  var img = box.querySelector('img');
+  if (img) img.remove();
+  box.querySelector('i').style.display = '';
+  box.querySelector('span').style.display = '';
+}
+
+// =============================================
+// HELPERS
+// =============================================
+function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function dot(arr) { return arr.filter(Boolean).map(esc).join(' · '); }
+
+// =============================================
+// PDF — renders into a hidden iframe so html2canvas
+// can capture a fully visible, correctly sized document
+// =============================================
+function generatePDF() {
+  var name = v('name');
+  if (!name) { alert('Please enter your Full Name first.'); return; }
+
+  // Show loading
+  document.getElementById('loading').classList.add('show');
+
+  var htmlContent = buildPDFHTML();
+
+  // Create invisible iframe
+  var iframe = document.createElement('iframe');
+  iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;height:1123px;border:none;visibility:hidden;';
+  document.body.appendChild(iframe);
+
+  // Write HTML into iframe
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(htmlContent);
+  iframe.contentDocument.close();
+
+  // Wait for iframe content to fully render
+  setTimeout(function() {
+    var iframeBody = iframe.contentDocument.body;
+
+    var opt = {
+      margin: 0,
+      filename: name.replace(/\s+/g, '_') + '_CV.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        width: 794,
+        windowWidth: 794
+      },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(iframeBody).save().then(function() {
+      document.body.removeChild(iframe);
+      document.getElementById('loading').classList.remove('show');
+    }).catch(function(err) {
+      document.body.removeChild(iframe);
+      document.getElementById('loading').classList.remove('show');
+      alert('PDF generation failed: ' + err);
+    });
+  }, 800); // give iframe 800ms to paint fonts + layout
+}
+
+// =============================================
+// BUILD PDF HTML — dense 2-column layout
+// left sidebar (35%) + main content (65%)
+// =============================================
+function buildPDFHTML() {
+  var name        = v('name');
+  var designation = v('designation');
+  var email       = v('email');
+  var phone       = v('phone');
+  var address     = v('address');
+  var city        = v('city');
+  var linkedin    = v('linkedin');
+  var website     = v('website');
+  var github      = v('github');
+  var objective   = v('objective');
+
+  // ── SIDEBAR content ──
+  var sidebar = '';
+
+  // Contact
+  var contactItems = '';
+  if (phone)         contactItems += ci('&#9990;', esc(phone));
+  if (email)         contactItems += ci('&#9993;', esc(email));
+  if (address||city) contactItems += ci('&#9679;', esc([address,city].filter(Boolean).join(', ')));
+  if (linkedin)      contactItems += ci('in', esc(linkedin));
+  if (website)       contactItems += ci('&#127760;', esc(website));
+  if (github)        contactItems += ci('&#9935;', esc(github));
+  if (contactItems)  sidebar += stitle('Contact') + '<div class="clist">' + contactItems + '</div>';
+
+  // Core Skills
+  if (skills.core.length) {
+    sidebar += stitle('Core Skills') + '<div class="stags">';
+    for (var i = 0; i < skills.core.length; i++) sidebar += '<span class="stag">' + esc(skills.core[i]) + '</span>';
+    sidebar += '</div>';
+  }
+
+  // Software Skills
+  if (skills.software.length) {
+    sidebar += stitle('Software Skills') + '<div class="stags">';
+    for (var i = 0; i < skills.software.length; i++) sidebar += '<span class="stag">' + esc(skills.software[i]) + '</span>';
+    sidebar += '</div>';
+  }
+
+  // Languages
+  var langs = collectEntries('language');
+  if (langs.length) {
+    sidebar += stitle('Languages');
+    for (var i = 0; i < langs.length; i++) {
+      var l = langs[i];
+      if (!l.langname) continue;
+      sidebar += '<div class="lang-item"><div class="lang-name">' + esc(l.langname) + '</div>';
+      if (l.langlevel) sidebar += '<div class="lang-sub">' + esc(l.langlevel) + '</div>';
+      sidebar += '</div>';
+    }
+  }
+
+  // Personal Details
+  var personal = [
+    ['D.O.B', v('dob')], ['Gender', v('gender')], ['Marital', v('marital')],
+    ['Nationality', v('nationality')], ['Religion', v('religion')],
+    ['Driving', v('driving')], ["Father's Name", v('fathername')], ['Hobbies', v('hobbies')]
+  ].filter(function(r){return !!r[1];});
+  if (personal.length) {
+    sidebar += stitle('Personal Details');
+    for (var i = 0; i < personal.length; i++) {
+      sidebar += '<div class="pd-row"><span class="pd-k">' + esc(personal[i][0]) + '</span><span class="pd-v">' + esc(personal[i][1]) + '</span></div>';
+    }
+  }
+
+  // References
+  var refs = collectEntries('reference');
+  if (refs.length) {
+    sidebar += stitle('References');
+    for (var i = 0; i < refs.length; i++) {
+      var r = refs[i];
+      if (!r.refname) continue;
+      sidebar += '<div class="ref-item">';
+      sidebar += '<div class="ref-name">' + esc(r.refname) + '</div>';
+      if (r.refdesig || r.reforg) sidebar += '<div class="ref-sub">' + dot([r.refdesig, r.reforg]) + '</div>';
+      if (r.refemail) sidebar += '<div class="ref-ct">&#9993; ' + esc(r.refemail) + '</div>';
+      if (r.refphone) sidebar += '<div class="ref-ct">&#9990; ' + esc(r.refphone) + '</div>';
+      sidebar += '</div>';
+    }
+  }
+
+  // ── MAIN content ──
+  var main = '';
+
+  // Objective
+  if (objective) {
+    main += mtitle('Career Objective') + '<p class="obj">' + esc(objective) + '</p>';
+  }
+
+  // Education
+  var edus = collectEntries('education');
+  if (edus.length) {
+    main += mtitle('Education');
+    for (var i = 0; i < edus.length; i++) {
+      var e = edus[i];
+      if (!e.degree && !e.institution) continue;
+      main += mentry(
+        esc(e.degree),
+        dot([e.institution, e.eloc]) + (e.year ? ' <b>' + esc(e.year) + '</b>' : ''),
+        e.grade ? 'Grade: ' + esc(e.grade) : ''
+      );
+    }
+  }
+
+  // Experience
+  var exps = collectEntries('experience');
+  if (exps.length) {
+    main += mtitle('Work Experience');
+    for (var i = 0; i < exps.length; i++) {
+      var e = exps[i];
+      if (!e.jobtitle && !e.company) continue;
+      var dates = [e.estart, e.eend].filter(Boolean).map(esc).join(' – ');
+      main += mentry(
+        esc(e.jobtitle),
+        dot([e.company, e.elocation]) + (dates ? ' | ' + dates : ''),
+        e.edesc ? '<span style="white-space:pre-line">' + esc(e.edesc) + '</span>' : ''
+      );
+    }
+  }
+
+  // Training
+  var trns = collectEntries('training');
+  if (trns.length) {
+    main += mtitle('Training & Certifications');
+    for (var i = 0; i < trns.length; i++) {
+      var e = trns[i];
+      if (!e.certname) continue;
+      var sub = dot([e.torg, e.tdate])
+        + (e.tvalidity ? ' | Valid: ' + esc(e.tvalidity) : '')
+        + (e.tcertid   ? ' | ID: '    + esc(e.tcertid)   : '');
+      main += mentry(esc(e.certname), sub, e.tdesc ? esc(e.tdesc) : '');
+    }
+  }
+
+  // Projects
+  var prjs = collectEntries('project');
+  if (prjs.length) {
+    main += mtitle('Projects');
+    for (var i = 0; i < prjs.length; i++) {
+      var e = prjs[i];
+      if (!e.ptitle) continue;
+      var title = esc(e.ptitle) + (e.prole ? ' <span style="font-weight:400;color:#555">— ' + esc(e.prole) + '</span>' : '');
+      var sub = dot([e.ptech, e.pduration]) + (e.plink ? ' | ' + esc(e.plink) : '');
+      main += mentry(title, sub, e.pdesc ? esc(e.pdesc) : '');
+    }
+  }
+
+  // Achievements
+  var achs = collectEntries('achievement');
+  if (achs.length) {
+    main += mtitle('Achievements & Awards');
+    for (var i = 0; i < achs.length; i++) {
+      var e = achs[i];
+      if (!e.atitle) continue;
+      var title = esc(e.atitle) + (e.ayear ? ' <span style="color:#666">(' + esc(e.ayear) + ')</span>' : '');
+      main += mentry(title, e.aorg ? esc(e.aorg) : '', e.adesc ? esc(e.adesc) : '');
+    }
+  }
+
+  var photoTag = photoDataURL ? '<img class="photo" src="' + photoDataURL + '">' : '';
+
+  // ── FULL HTML ──
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8">'
+    + '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">'
+    + '<style>'
+    + '*{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
+    + 'html,body{width:794px;height:1122px;overflow:hidden;background:#fff;font-family:"DM Sans",sans-serif;color:#111;font-size:9.5px;line-height:1.4;}'
+    // Header
+    + '.hdr{background:#1a1a2e;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;}'
+    + '.photo{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #C9A84C;flex-shrink:0;}'
+    + '.hdr-info{flex:1;}'
+    + '.nm{font-family:"Playfair Display",serif;font-size:18px;font-weight:700;color:#fff;line-height:1.1;}'
+    + '.dg{color:#C9A84C;font-size:9px;margin-top:2px;font-weight:600;letter-spacing:.5px;}'
+    // Layout
+    + '.layout{display:flex;height:calc(1122px - 96px);}'
+    // Sidebar
+    + '.sidebar{width:34%;background:#1e2d40;padding:12px 12px 12px 14px;overflow:hidden;color:#ddd;}'
+    + '.s-title{font-family:"Playfair Display",serif;font-size:8.5px;color:#C9A84C;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid rgba(201,168,76,.35);padding-bottom:2px;margin:10px 0 6px;}'
+    + '.s-title:first-child{margin-top:0;}'
+    // Contact
+    + '.clist{}' 
+    + '.ci-row{display:flex;align-items:flex-start;gap:5px;margin-bottom:4px;}'
+    + '.ci-icon{color:#C9A84C;font-size:8px;font-weight:700;min-width:12px;margin-top:1px;}'
+    + '.ci-text{font-size:8px;color:#ccc;word-break:break-all;line-height:1.3;}'
+    // Skill tags
+    + '.stags{display:flex;flex-wrap:wrap;gap:3px;}'
+    + '.stag{background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);border-radius:10px;padding:1px 7px;font-size:7.5px;color:#ddd;}'
+    // Language
+    + '.lang-item{margin-bottom:4px;}'
+    + '.lang-name{font-weight:600;font-size:8px;color:#eee;}'
+    + '.lang-sub{font-size:7.5px;color:#aaa;}'
+    // Personal
+    + '.pd-row{display:flex;gap:4px;margin-bottom:3px;align-items:baseline;}'
+    + '.pd-k{font-weight:600;font-size:7.5px;color:#C9A84C;min-width:52px;flex-shrink:0;}'
+    + '.pd-v{font-size:7.5px;color:#ccc;}'
+    // References
+    + '.ref-item{margin-bottom:7px;}'
+    + '.ref-name{font-weight:600;font-size:8px;color:#eee;}'
+    + '.ref-sub{font-size:7.5px;color:#aaa;}'
+    + '.ref-ct{font-size:7.5px;color:#aaa;}'
+    // Main
+    + '.main{flex:1;padding:12px 16px;overflow:hidden;}'
+    + '.m-title{font-family:"Playfair Display",serif;font-size:9px;color:#1a1a2e;border-bottom:1.5px solid #C9A84C;padding-bottom:2px;margin:9px 0 5px;text-transform:uppercase;letter-spacing:.7px;}'
+    + '.m-title:first-child{margin-top:0;}'
+    + '.obj{font-size:8.5px;line-height:1.6;color:#333;}'
+    + '.ent{margin-bottom:7px;}'
+    + '.et{font-weight:700;font-size:9px;color:#111;}'
+    + '.es{font-size:8px;color:#555;margin-bottom:1px;}'
+    + '.ed{font-size:8px;color:#333;line-height:1.5;}'
+    + '</style></head><body>'
+    + '<div class="hdr">' + photoTag
+    + '<div class="hdr-info"><div class="nm">' + esc(name) + '</div>'
+    + (designation ? '<div class="dg">' + esc(designation) + '</div>' : '')
+    + '</div></div>'
+    + '<div class="layout">'
+    + '<div class="sidebar">' + sidebar + '</div>'
+    + '<div class="main">' + main + '</div>'
+    + '</div>'
+    + '</body></html>';
+}
+
+// small helpers for PDF HTML
+function stitle(t) { return '<div class="s-title">' + t + '</div>'; }
+function mtitle(t) { return '<div class="m-title">' + t + '</div>'; }
+function ci(icon, text) { return '<div class="ci-row"><span class="ci-icon">' + icon + '</span><span class="ci-text">' + text + '</span></div>'; }
+function mentry(title, sub, desc) {
+  return '<div class="ent">'
+    + (title ? '<div class="et">' + title + '</div>' : '')
+    + (sub   ? '<div class="es">' + sub   + '</div>' : '')
+    + (desc  ? '<div class="ed">' + desc  + '</div>' : '')
+    + '</div>';
+}
+
+// =============================================
+// INIT
+// =============================================
+(function() {
+  var types = Object.keys(FIELDS);
+  for (var i = 0; i < types.length; i++) addEntry(types[i]);
+})();
+</script>
+</body>
+</html>
